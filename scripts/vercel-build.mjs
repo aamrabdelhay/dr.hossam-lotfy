@@ -57,6 +57,9 @@ if (steps.production && shouldSeed && !process.env.DATABASE_URL) {
 // Generate before seeding because the Prisma client is intentionally gitignored.
 run('generating Prisma client…', 'npx', ['prisma', 'generate']);
 
+// Build the local Egyptian-law index before Next.js traces route files.
+run('syncing local Egyptian legal research index…', 'npm', ['run', 'legal:sync']);
+
 // Every deploy re-syncs the official directory (119 courts + 15 government
 // offices + 15 justice bodies) so /lawyer-guide never ships empty again.
 // Idempotent upserts.

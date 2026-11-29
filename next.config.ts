@@ -37,7 +37,10 @@ const securityHeaders = [
 const nextConfig = {
   // PDF export (Part 2): pdfkit reads its own data files at runtime, and the Arabic font files must ship with the routes that use them.
   serverExternalPackages: ['pdfkit'],
-  outputFileTracingIncludes: { '/api/hearings/**': ['./assets/fonts/**'] },
+  outputFileTracingIncludes: {
+    '/api/hearings/**': ['./assets/fonts/**'],
+    '/api/legal-research': ['./data/legal-index/egypt/**/*'],
+  },
   reactStrictMode: true,
   images: {
     unoptimized: true,

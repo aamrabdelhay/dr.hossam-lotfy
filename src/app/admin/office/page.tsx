@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { getAllBranches, getBranchScope } from '@/lib/branch-access';
 import { isSeniorManagement, isFinanceManagement, isOfficeManager } from '@/lib/office-workflow';
 import { DirectionsButton } from '@/components/directions-button';
+import { RequestGroupsClient } from '@/components/admin/request-groups-client';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'مركز إدارة الفروع' };
@@ -47,6 +48,8 @@ export default async function OfficeManagementPage() {
           )}
         </div>
       </div>
+
+      {senior && <div className="mb-7"><RequestGroupsClient /></div>}
 
       {branches.length ? (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

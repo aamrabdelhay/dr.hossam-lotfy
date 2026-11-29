@@ -18,7 +18,8 @@
     "prestart": "node scripts/ensure-db.mjs",
     "postinstall": "node scripts/patch-prisma-offline.mjs",
     "vercel-build": "node scripts/vercel-build.mjs",
-    "smoke": "bash scripts/smoke-test.sh"
+    "smoke": "bash scripts/smoke-test.sh",
+    "legal:sync": "node scripts/legal-sync.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1154.0",

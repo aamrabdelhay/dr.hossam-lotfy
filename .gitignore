@@ -44,3 +44,6 @@ yarn-error.log*
 
 # logs
 *.log
+
+# local legal research dataset + index (built by scripts/legal-sync.mjs)
+/data/
