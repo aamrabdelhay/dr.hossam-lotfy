@@ -303,7 +303,7 @@ export function Navbar({ lawyers, locations, branches, session, unread, logoData
 
       <div className="relative hidden min-h-14 items-center gap-1 px-2 sm:px-4 lg:flex">
         
-        <Link href="/" className="flex shrink-0 items-center gap-2"><span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-navy-950 text-xs font-bold text-gold-400">{logoDataUrl ? <img src={logoDataUrl} alt="شعار مكتب لوتفي" className="h-full w-full object-contain" /> : <Scale size={19} className="text-gold-400" aria-label="شعار المكتب" />}</span><span className="hidden text-[12px] font-extrabold tracking-wider text-navy-950 sm:block">Loutfi</span></Link>
+        <Link href="/" className="flex shrink-0 items-center gap-2"><span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-[#F7F5F0] ring-1 ring-navy-100"><img src="/loutfi-mark.svg" alt="شعار مكتب لوتفي" className="h-full w-full object-contain p-0.5" /></span><span className="hidden text-[12px] font-extrabold tracking-wider text-navy-950 sm:block">Loutfi</span></Link>
         {session && <form onSubmit={doSearch} className="mx-2 hidden min-w-0 max-w-[360px] flex-1 xl:flex"><div className="relative w-full"><Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-navy-300" /><input value={q} onChange={(event) => setQ(event.target.value)} placeholder={COPY.searchPlaceholder} className="h-9 w-full rounded-full border border-navy-200 bg-ivory-50 ps-9 pe-3 text-[12px] text-navy-900 outline-none focus:border-gold-500" /></div></form>}
         {session && <nav className="hidden items-center gap-1 lg:flex">
           <div className="relative">
