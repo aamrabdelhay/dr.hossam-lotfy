@@ -93,11 +93,11 @@ export async function createOfficeRequest(input: {
   const lawyerId = input.session.role === 'lawyer' ? input.session.lawyerId : null;
   const payload = (input.payload && typeof input.payload === 'object') ? input.payload as Record<string, unknown> : {};
   const taskId = typeof payload.taskId === 'string' ? payload.taskId : typeof payload.parentTaskId === 'string' ? payload.parentTaskId : '';
-  const caseId = typeof payload.caseId === 'string' ? payload.caseId : '';
+  const payloadCaseId = typeof payload.caseId === 'string' ? payload.caseId : '';
   const clientId = typeof payload.clientId === 'string' ? payload.clientId : '';
   let targetBranchId: string | null = null;
   const effectiveTaskId = taskId || (input.targetEntityType === 'task' ? input.targetEntityId ?? '' : '');
-  const effectiveCaseId = caseId || (input.targetEntityType === 'case' ? input.targetEntityId ?? '' : '');
+  const effectiveCaseId = payloadCaseId || (input.targetEntityType === 'case' ? input.targetEntityId ?? '' : '');
   const effectiveClientId = clientId || (input.targetEntityType === 'client' ? input.targetEntityId ?? '' : '');
   if (effectiveTaskId) {
     const rows = await prisma.$queryRawUnsafe<Array<{ branch_id: string | null }>>(
