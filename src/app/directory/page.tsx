@@ -1,6 +1,5 @@
-import type { Metadata } from 'next';
-import { DirectoryPanel } from '@/components/directory-panel';
-import { TranslationMemoryPanel } from '@/components/translation-memory-panel';
-export const metadata: Metadata = { title: 'دليل الخبراء والمترجمين' };
-export const dynamic = 'force-dynamic';
-export default function DirectoryPage() { return <><DirectoryPanel /><TranslationMemoryPanel /></>; }
+import { redirect } from 'next/navigation';
+
+export default function RemovedSectionPage(): never {
+  redirect('/features');
+}
