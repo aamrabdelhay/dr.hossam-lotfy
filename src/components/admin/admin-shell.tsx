@@ -34,6 +34,7 @@ import { TaskCreator } from './task-creator';
 import { LawyerForm } from './lawyer-form';
 import { LocationForm, type AdminLocationRow } from './location-form';
 import { UsersTab } from './users-tab';
+import { RequestGroupsClient } from './request-groups-client';
 import { DemoDataToggle } from './demo-data-toggle';
 import { SessionEditForm } from '../session-edit-form';
 import { ActivityTimeline } from '../activity-timeline';
@@ -186,6 +187,7 @@ export function AdminShell(props: AdminShellProps) {
           { id: 'locations', label: 'الجهات الحكومية', count: props.stats.locations },
           { id: 'cases', label: 'القضايا', count: props.stats.cases },
           { id: 'case-sections', label: 'أقسام القضايا' },
+          ...(props.branchId ? [{ id: 'employee-requests', label: 'طلبات الموظفين والموافقات' }] : []),
           ...(props.permissions.manageUsers ? [{ id: 'users', label: 'الادمن' }] : []),
           { id: 'activity', label: 'النشاط' },
           { id: 'notifications', label: 'الإشعارات' },
@@ -200,6 +202,7 @@ export function AdminShell(props: AdminShellProps) {
       {tab === 'locations' && <LocationsTab locations={props.locations} onAdd={() => setModal({ kind: 'location' })} onEdit={(l) => setModal({ kind: 'location', data: l })} />}
       {tab === 'cases' && <CasesTab cases={props.cases} />}
       {tab === 'case-sections' && <CaseSectionsTab branchId={props.branchId} categories={props.categories} cases={props.cases} />}
+      {tab === 'employee-requests' && props.branchId && <RequestGroupsClient branchId={props.branchId} />}
       {tab === 'users' && props.permissions.manageUsers && <UsersTab currentUserId={props.session.userId} />}
       {tab === 'activity' && <ActivityTab initial={props.activity} branchId={props.branchId} />}
       {tab === 'notifications' && <NotificationsTab notifications={props.notifications} />}
