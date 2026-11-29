@@ -86,25 +86,81 @@ export async function createOfficeRequest(input: {
   session: SessionUser;
   targetEntityType?: string | null;
   targetEntityId?: string | null;
+  branchId?: string | null;
 }) {
   const id = officeId('req');
   const userId = input.session.role === 'admin' ? input.session.userId : null;
   const lawyerId = input.session.role === 'lawyer' ? input.session.lawyerId : null;
+  const payload = (input.payload && typeof input.payload === 'object') ? input.payload as Record<string, unknown> : {};
+  const taskId = typeof payload.taskId === 'string' ? payload.taskId : typeof payload.parentTaskId === 'string' ? payload.parentTaskId : '';
+  const payloadCaseId = typeof payload.caseId === 'string' ? payload.caseId : '';
+  const clientId = typeof payload.clientId === 'string' ? payload.clientId : '';
+  let targetBranchId: string | null = null;
+  const effectiveTaskId = taskId || (input.targetEntityType === 'task' ? input.targetEntityId ?? '' : '');
+  const effectiveCaseId = payloadCaseId || (input.targetEntityType === 'case' ? input.targetEntityId ?? '' : '');
+  const effectiveClientId = clientId || (input.targetEntityType === 'client' ? input.targetEntityId ?? '' : '');
+  if (effectiveTaskId) {
+    const rows = await prisma.$queryRawUnsafe<Array<{ branch_id: string | null }>>(
+      `SELECT COALESCE(t."branch_id",cr."branch_id") AS branch_id FROM "tasks" t LEFT JOIN "case_records" cr ON cr."id"=t."caseId" WHERE t."id"=$1 LIMIT 1`,
+      effectiveTaskId,
+    );
+    targetBranchId = rows[0]?.branch_id ?? null;
+  }
+  if (!targetBranchId && effectiveCaseId) {
+    const rows = await prisma.$queryRawUnsafe<Array<{ branch_id: string | null }>>(
+      `SELECT "branch_id" FROM "case_records" WHERE "id"=$1 LIMIT 1`,
+      effectiveCaseId,
+    );
+    targetBranchId = rows[0]?.branch_id ?? null;
+  }
+  if (!targetBranchId && effectiveClientId) {
+    const rows = await prisma.$queryRawUnsafe<Array<{ branch_id: string | null }>>(
+      `SELECT "branch_id" FROM "clients" WHERE "id"=$1 LIMIT 1`,
+      effectiveClientId,
+    );
+    targetBranchId = rows[0]?.branch_id ?? null;
+  }
+  const [scope, assignedRows] = await Promise.all([
+    getBranchScope(input.session),
+    lawyerId
+      ? prisma.$queryRawUnsafe<Array<{ branch_id: string }>>(
+          `SELECT "branch_id" FROM "office_branch_lawyers" WHERE "lawyer_id"=$1 LIMIT 1`,
+          lawyerId,
+        )
+      : Promise.resolve([] as Array<{ branch_id: string }>),
+  ]);
+  const assignedBranchId = assignedRows[0]?.branch_id ?? null;
+  const explicitBranchId = input.branchId ?? (typeof payload.branchId === 'string' ? payload.branchId : null);
+  if (targetBranchId && explicitBranchId && targetBranchId !== explicitBranchId) {
+    throw new Error('الطلب مرتبط بفرع مختلف عن الفرع المحدد.');
+  }
+  const branchId = targetBranchId
+    ?? explicitBranchId
+    ?? (scope.branchIds.length === 1 ? scope.branchIds[0] : null)
+    ?? assignedBranchId
+    ?? (scope.allBranches ? 'branch_main' : null);
+  if (!branchId) throw new Error('تعذر تحديد الفرع التابع له الطلب. افتح الفرع الصحيح ثم أعد الإرسال.');
+  if (!scope.allBranches) {
+    const isManagerBranch = scope.branchIds.includes(branchId);
+    const isAssignedBranch = assignedBranchId === branchId;
+    if (!isManagerBranch && !isAssignedBranch) throw new Error('لا تملك صلاحية إرسال طلب إلى هذا الفرع.');
+  }
   await prisma.$executeRawUnsafe(
-    `INSERT INTO "office_requests" ("id","type","title","reason","payload_json","requested_by_user_id","requested_by_lawyer_id","target_entity_type","target_entity_id") VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9)`,
+    `INSERT INTO "office_requests" ("id","type","title","reason","payload_json","requested_by_user_id","requested_by_lawyer_id","target_entity_type","target_entity_id","branch_id") VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10)`,
     id,
     input.type,
     input.title,
     input.reason ?? null,
-    JSON.stringify(input.payload ?? {}),
+    JSON.stringify({ ...payload, branchId }),
     userId,
     lawyerId,
     input.targetEntityType ?? null,
     input.targetEntityId ?? null,
+    branchId,
   );
 
   const requester = input.session.name || (lawyerId ? `Lawyer ${lawyerId}` : `User ${userId ?? 'unknown'}`);
-  const payload = (input.payload && typeof input.payload === 'object') ? input.payload as Record<string, unknown> : {};
+  // Payload is normalized above and stored with its resolved branch context.
   const taskType = typeof payload.taskType === 'string' ? payload.taskType : '';
   const locationId = typeof payload.locationId === 'string' ? payload.locationId : '';
   const caseId = typeof payload.caseId === 'string' ? payload.caseId : '';
