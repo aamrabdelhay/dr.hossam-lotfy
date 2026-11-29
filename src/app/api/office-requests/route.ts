@@ -2,7 +2,7 @@ import {NextResponse} from 'next/server';
 import {z} from 'zod';
 import {prisma} from '@/lib/prisma';
 import {user} from '@/lib/api';
-import {createOfficeRequest,notifySenior,isSeniorManagement,isFinanceManagement} from '@/lib/office-workflow';
+import {createOfficeRequest,notifySenior,isSeniorManagement} from '@/lib/office-workflow';
 import {getBranchScope} from '@/lib/branch-access';
 
 const schema=z.object({
@@ -35,8 +35,7 @@ export async function GET(req:Request){
   const scope=await getBranchScope(session);
   const url=new URL(req.url);
   const status=url.searchParams.get('status')||'PENDING';
-  const requestedBranchId=url.searchParams.get('branchId');
-  let branchId=requestedBranchId;
+  let branchId=url.searchParams.get('branchId');
   if(!senior){
     const financeBranchIds=scope.financeManagerBranchIds;
     const officeBranchIds=scope.officeManagerBranchIds;
@@ -52,9 +51,10 @@ export async function GET(req:Request){
          FROM "office_requests" r
          LEFT JOIN "users" u ON u."id"=r."requested_by_user_id"
          LEFT JOIN "lawyers" l ON l."id"=r."requested_by_lawyer_id"
-         WHERE ($1='ALL' OR r."status"=$1) AND r."branch_id"=$2 ${canSeeFinance?'':'AND r."type"<>'FINANCE'}
+         WHERE ($1='ALL' OR r."status"=$1) AND r."branch_id"=$2
+           AND ($3::boolean OR r."type" <> 'FINANCE')
          ORDER BY r."created_at" DESC LIMIT 300`,
-        status,branchId,
+        status,branchId,canSeeFinance,
       )
     : senior
       ? await prisma.$queryRawUnsafe<Array<Record<string,unknown>>>(
