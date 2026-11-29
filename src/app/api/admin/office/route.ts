@@ -35,7 +35,6 @@ export async function GET(req: Request) {
         )
     : await prisma.$queryRawUnsafe<any[]>('SELECT "id","fullName","title" FROM "lawyers" WHERE "active"=true ORDER BY "fullName" LIMIT 500');
   const canViewFinanceRequests = senior || (!!selectedBranchId && scope.financeManagerBranchIds.includes(selectedBranchId));
-  const requestFinanceFilter = canViewFinanceRequests ? '' : ` AND r."type" <> 'FINANCE'`;
   if (!senior && finance && !isOffice) {
     const branchId = selectedBranchId as string;
     const [requests, dues, expenses, branchManagers] = await Promise.all([
@@ -53,7 +52,20 @@ export async function GET(req: Request) {
     prisma.$queryRawUnsafe<any[]>('SELECT m.*,u."name" AS user_name,u."email" AS user_email,l."fullName" AS lawyer_name FROM "office_senior_members" m LEFT JOIN "users" u ON u."id"=m."user_id" LEFT JOIN "lawyers" l ON l."id"=m."lawyer_id" ORDER BY m."created_at" DESC'),
     prisma.$queryRawUnsafe<any[]>('SELECT "id","name","email","role" FROM "users" ORDER BY "name" LIMIT 500'),
     selectedBranchId ? prisma.$queryRawUnsafe<any[]>('SELECT l."id",l."fullName",l."email",l."googleEmail",l."active",l."title" FROM "office_branch_lawyers" bl JOIN "lawyers" l ON l."id"=bl."lawyer_id" WHERE bl."branch_id"=$1 ORDER BY l."fullName" LIMIT 500', selectedBranchId) : prisma.$queryRawUnsafe<any[]>('SELECT "id","fullName","email","googleEmail","active","title" FROM "lawyers" ORDER BY "fullName" LIMIT 500'),
-    selectedBranchId ? prisma.$queryRawUnsafe<any[]>('SELECT r.*,u."name" AS requester_user_name,l."fullName" AS requester_lawyer_name FROM "office_requests" r LEFT JOIN "users" u ON u."id"=r."requested_by_user_id" LEFT JOIN "lawyers" l ON l."id"=r."requested_by_lawyer_id" WHERE r."branch_id"=$1 ${requestFinanceFilter} ORDER BY r."created_at" DESC LIMIT 300', selectedBranchId) : prisma.$queryRawUnsafe<any[]>('SELECT r.*,u."name" AS requester_user_name,l."fullName" AS requester_lawyer_name FROM "office_requests" r LEFT JOIN "users" u ON u."id"=r."requested_by_user_id" LEFT JOIN "lawyers" l ON l."id"=r."requested_by_lawyer_id" ORDER BY r."created_at" DESC LIMIT 300'),
+    selectedBranchId
+      ? prisma.$queryRawUnsafe<any[]>(
+          `SELECT r.*,u."name" AS requester_user_name,l."fullName" AS requester_lawyer_name
+           FROM "office_requests" r
+           LEFT JOIN "users" u ON u."id"=r."requested_by_user_id"
+           LEFT JOIN "lawyers" l ON l."id"=r."requested_by_lawyer_id"
+           WHERE r."branch_id"=$1 AND ($2::boolean OR r."type" <> 'FINANCE')
+           ORDER BY r."created_at" DESC LIMIT 300`,
+          selectedBranchId,
+          canViewFinanceRequests,
+        )
+      : prisma.$queryRawUnsafe<any[]>(
+          'SELECT r.*,u."name" AS requester_user_name,l."fullName" AS requester_lawyer_name FROM "office_requests" r LEFT JOIN "users" u ON u."id"=r."requested_by_user_id" LEFT JOIN "lawyers" l ON l."id"=r."requested_by_lawyer_id" ORDER BY r."created_at" DESC LIMIT 300',
+        ),
     senior ? prisma.$queryRawUnsafe<any[]>('SELECT s.*,u."name" AS user_name,l."fullName" AS lawyer_name FROM "office_login_logs" s LEFT JOIN "users" u ON u."id"=s."user_id" LEFT JOIN "lawyers" l ON l."id"=s."lawyer_id" ORDER BY s."login_at" DESC LIMIT 300') : [],
     senior ? prisma.$queryRawUnsafe<any[]>('SELECT c.*,u."name" AS user_name,l."fullName" AS lawyer_name FROM "office_click_logs" c LEFT JOIN "users" u ON u."id"=c."user_id" LEFT JOIN "lawyers" l ON l."id"=c."lawyer_id" ORDER BY c."created_at" DESC LIMIT 500') : [],
     senior ? prisma.$queryRawUnsafe<any[]>(`SELECT a.*,u."name" AS deleted_by_user_name,l."fullName" AS deleted_by_lawyer_name FROM "office_archive" a LEFT JOIN "users" u ON u."id"=a."deleted_by_user_id" LEFT JOIN "lawyers" l ON l."id"=a."deleted_by_lawyer_id" WHERE a."entity_type" NOT IN ('client_file','case_file') ORDER BY a."deleted_at" DESC LIMIT 500`) : [],

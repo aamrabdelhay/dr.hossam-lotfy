@@ -1,11 +1,12 @@
 'use client';
 import * as React from 'react';
 import {UserPlus,UserMinus,WalletCards} from 'lucide-react';
+import { readApiResponse } from '@/lib/read-api-response';
 export function FinanceManagementClient({canManage=false,canAssignMembers=false}:{canManage?:boolean;canAssignMembers?:boolean}){
  const[data,setData]=React.useState<any>(null);const[lawyerId,setLawyerId]=React.useState('');const[busy,setBusy]=React.useState(false);
- const load=React.useCallback(async()=>{setBusy(true);try{const r=await fetch('/api/admin/office',{cache:'no-store'});const j=await r.json();if(r.ok)setData(j);else alert(j.error||'تعذر تحميل الإدارة المالية')}finally{setBusy(false)}},[]);
+ const load=React.useCallback(async()=>{setBusy(true);try{const r=await fetch('/api/admin/office',{cache:'no-store'});const j=await readApiResponse(r);if(r.ok && !j.error)setData(j);else alert(j.error||'تعذر تحميل الإدارة المالية')}finally{setBusy(false)}},[]);
  React.useEffect(()=>{void load()},[load]);
- const post=async(body:any)=>{setBusy(true);try{const r=await fetch('/api/admin/office',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error||'فشل العملية');await load()}catch(e){alert(e instanceof Error?e.message:'فشل العملية')}finally{setBusy(false)}};
+ const post=async(body:any)=>{setBusy(true);try{const r=await fetch('/api/admin/office',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await readApiResponse(r);if(!r.ok || j.error)throw new Error(j.error||'فشل العملية');await load()}catch(e){alert(e instanceof Error?e.message:'فشل العملية')}finally{setBusy(false)}};
 
  if(!data)return <div className="rounded-2xl border border-navy-100 bg-white p-5 text-sm">جاري تحميل الإدارة المالية…</div>;
  const expenses=data.expenses||[];

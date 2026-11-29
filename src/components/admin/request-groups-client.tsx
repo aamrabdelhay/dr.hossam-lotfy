@@ -3,6 +3,18 @@
 import * as React from 'react';
 import { Check, X, ClipboardList, RefreshCw } from 'lucide-react';
 
+async function readApiJson(response: Response): Promise<any> {
+  const body = await response.text();
+  if (!body.trim()) {
+    throw new Error(`الخادم لم يُرجع بيانات للطلب (HTTP ${response.status}). حدّث الصفحة وحاول مرة أخرى.`);
+  }
+  try {
+    return JSON.parse(body);
+  } catch {
+    throw new Error(`الخادم أرسل ردًا غير صالح (HTTP ${response.status}). حاول مرة أخرى.`);
+  }
+}
+
 const groups: [string, string[]][] = [
   ['طلبات الصرف المالي', ['FINANCE']],
   ['طلبات المهام والتكليفات', ['TASK_DELEGATE', 'TASK_CREATE', 'TASK_CREATE_SESSION', 'TASK_FOLLOWUP', 'TASK_COMPLETE_FOR_COLLEAGUE']],
@@ -23,7 +35,7 @@ export function RequestGroupsClient({ branchId }: { branchId: string }) {
     setBusy(true);
     try {
       const response = await fetch(`/api/admin/office?branchId=${encodeURIComponent(branchId)}`, { cache: 'no-store' });
-      const result = await response.json();
+      const result = await readApiJson(response);
       if (!response.ok) throw new Error(result.error || 'تعذر تحميل طلبات هذا الفرع.');
       setData(Array.isArray(result.requests) ? result.requests : []);
       setCanDecideDelete(result.canDecideDelete === true);
@@ -45,7 +57,7 @@ export function RequestGroupsClient({ branchId }: { branchId: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, decision }),
       });
-      const result = await response.json();
+      const result = await readApiJson(response);
       if (!response.ok) throw new Error(result.error || 'فشل تسجيل القرار.');
       await load();
     } catch (cause) {

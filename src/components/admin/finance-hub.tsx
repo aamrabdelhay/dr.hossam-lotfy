@@ -1,6 +1,7 @@
 'use client';
 import * as React from 'react';
 import { Check, X, UserPlus, UserMinus, WalletCards, Receipt, Banknote, Plus, ChevronDown } from 'lucide-react';
+import { readApiResponse } from '@/lib/read-api-response';
 
 const money = (n: unknown) => `${Number(n || 0).toLocaleString('ar-EG')} جنيه`;
 const STATUS: Record<string, string> = { PENDING: 'معلّق', APPROVED: 'تمت الموافقة', REJECTED: 'مرفوض', PAID: 'مدفوع' };
@@ -31,8 +32,8 @@ export function FinanceHub({ canManage = false, canAssignMembers = false }: { ca
     setBusy(true);
     try {
       const r = await fetch('/api/admin/office' + (b ? `?branchId=${encodeURIComponent(b)}` : ''), { cache: 'no-store' });
-      const j = await r.json();
-      if (r.ok) { setData(j); setBranchId(j.selectedBranchId || ''); } else alert(j.error || 'تعذر تحميل الإدارة المالية');
+      const j = await readApiResponse(r);
+      if (r.ok && !j.error) { setData(j); setBranchId(j.selectedBranchId || ''); } else alert(j.error || 'تعذر تحميل الإدارة المالية');
     } finally { setBusy(false); }
   }, []);
   React.useEffect(() => { void load(); }, [load]);
@@ -41,8 +42,8 @@ export function FinanceHub({ canManage = false, canAssignMembers = false }: { ca
     setBusy(true);
     try {
       const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || 'فشلت العملية');
+      const j = await readApiResponse(r);
+      if (!r.ok || j.error) throw new Error(j.error || 'فشلت العملية');
       await load(branchId || undefined);
       return true;
     } catch (e) { alert(e instanceof Error ? e.message : 'فشلت العملية'); return false; } finally { setBusy(false); }
