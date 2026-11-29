@@ -11,7 +11,7 @@ const [navbar, features, directoryPage, libraryPage, redactPage] = await Promise
 ]);
 
 for (const href of ['/directory', '/library', '/tools/redact']) {
-  assert.doesNotMatch(navbar, new RegExp('href=["\\\\x27]' + href.replaceAll('/', '\\\\/')));
+  assert.ok(!navbar.includes('href="' + href + '"'), href + ' is absent from navigation');
   assert.ok(!features.includes("href: '" + href + "'"), href + ' is absent from the feature directory');
 }
 assert.doesNotMatch(navbar, /دليل الخبراء والمترجمين|المكتبة والأدلة|إخفاء بيانات في صورة/);
