@@ -8,7 +8,7 @@ import {
   Archive, ChevronDown, Users, UserPlus, ClipboardList,
   WalletCards, ShieldCheck, Building2, Clock3,
   House, CalendarDays, ListChecks, Bell, Ellipsis, Bot,
-  ArrowLeft, Pin, PinOff, BookOpen, FileText, GitCompareArrows
+  ArrowLeft, Pin, PinOff, GitCompareArrows
 } from 'lucide-react';
 import { Avatar } from './ui';
 import { NotificationBell } from './notification-bell';
@@ -87,7 +87,10 @@ export function Navbar({ lawyers, locations, branches, session, unread, logoData
       const stored = window.localStorage.getItem('lhl-more-pins');
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
-        if (Array.isArray(parsed)) setMorePins(parsed.filter((value): value is string => typeof value === 'string'));
+        if (Array.isArray(parsed)) {
+          const removedTiles = new Set(['/directory', '/library', '/tools/redact']);
+          setMorePins(parsed.filter((value): value is string => typeof value === 'string' && !removedTiles.has(value)));
+        }
       }
     } catch { /* Ignore malformed local preferences. */ }
     setMorePinsLoaded(true);
@@ -122,10 +125,7 @@ export function Navbar({ lawyers, locations, branches, session, unread, logoData
     { href: '/search', label: COPY.search, icon: Search, show: true },
     { href: '/court-mode', label: 'وضع المحاكم', icon: Landmark, show: true },
     { href: '/timesheets', label: 'ساعات العمل', icon: Clock3, show: true },
-    { href: '/library', label: 'المكتبة والأدلة', icon: BookOpen, show: true },
-    { href: '/directory', label: 'دليل الخبراء والمترجمين', icon: Users, show: true },
     { href: '/tools/compare', label: 'مقارنة النصوص', icon: GitCompareArrows, show: true },
-    { href: '/tools/redact', label: 'إخفاء بيانات في صورة', icon: FileText, show: true },
     { href: '/profile/security', label: 'الأجهزة وجلسات الدخول', icon: ShieldCheck, show: true },
     { href: '/finance', label: 'الطلبات المالية', icon: WalletCards, show: true },
     { href: '/admin/finance', label: 'الإدارة المالية', icon: Landmark, show: !!(session?.isFinance || session?.isSenior) },
@@ -250,10 +250,7 @@ export function Navbar({ lawyers, locations, branches, session, unread, logoData
       <Link href="/my-day" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><ClipboardList size={15}/>يومي</Link>
       <Link href="/timesheets" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><Clock3 size={15}/>ساعات العمل</Link>
       <Link href="/court-mode" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><Landmark size={15}/>وضع المحاكم</Link>
-      <Link href="/library" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><ClipboardList size={15}/>المكتبة والأدلة</Link>
-      <Link href="/directory" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><ClipboardList size={15}/>دليل الخبراء والمترجمين</Link>
       <Link href="/tools/compare" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><ClipboardList size={15}/>مقارنة نصوص</Link>
-      <Link href="/tools/redact" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><ClipboardList size={15}/>إخفاء بيانات في صورة</Link>
       <Link href="/profile/security" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><ShieldCheck size={15}/>الأجهزة وجلسات الدخول</Link>
       <Link href="/profile" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><UserCircle2 size={15} />{COPY.profile}</Link>
       <Link href="/finance" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><WalletCards size={15} className="text-gold-600" />الطلبات المالية</Link>
