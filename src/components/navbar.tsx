@@ -123,6 +123,7 @@ export function Navbar({ lawyers, locations, branches, session, unread, logoData
     { href: '/locations', label: COPY.courts, icon: Landmark, show: true },
     { href: '/lawyers', label: COPY.lawyers, icon: Users, show: true },
     { href: '/search', label: COPY.search, icon: Search, show: true },
+    { href: '/legal-research', label: 'البحث القانوني', icon: Scale, show: true },
     { href: '/court-mode', label: 'وضع المحاكم', icon: Landmark, show: true },
     { href: '/timesheets', label: 'ساعات العمل', icon: Clock3, show: true },
     { href: '/tools/compare', label: 'مقارنة النصوص', icon: GitCompareArrows, show: true },
@@ -250,6 +251,7 @@ export function Navbar({ lawyers, locations, branches, session, unread, logoData
       <Link href="/my-day" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><ClipboardList size={15}/>يومي</Link>
       <Link href="/timesheets" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><Clock3 size={15}/>ساعات العمل</Link>
       <Link href="/court-mode" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><Landmark size={15}/>وضع المحاكم</Link>
+      <Link href="/legal-research" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><Scale size={15}/>البحث القانوني</Link>
       <Link href="/tools/compare" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><ClipboardList size={15}/>مقارنة نصوص</Link>
       <Link href="/profile/security" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><ShieldCheck size={15}/>الأجهزة وجلسات الدخول</Link>
       <Link href="/profile" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[12px] font-bold text-navy-700 hover:bg-ivory-50"><UserCircle2 size={15} />{COPY.profile}</Link>
