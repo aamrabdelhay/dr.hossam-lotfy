@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   description: 'Loutfi Law Firm internal platform for hearings, work locations, tasks, colleagues and daily office operations.',
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'Loutfi' },
-  icons: { icon: '/logo.png', apple: '/logo.png' },
+  icons: { icon: '/loutfi-icon.svg', shortcut: '/loutfi-icon.svg', apple: '/loutfi-icon.svg' },
 };
 export const viewport: Viewport = { themeColor: '#05080F', width: 'device-width', initialScale: 1 };
 

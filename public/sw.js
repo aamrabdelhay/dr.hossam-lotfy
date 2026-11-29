@@ -13,8 +13,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Loutfi Law Firm';
   const options = {
     body: data.body || 'لديك تذكير جديد من مكتب لوتفي.',
-    icon: '/logo.png',
-    badge: '/logo.png',
+    icon: '/loutfi-icon.svg',
+    badge: '/loutfi-icon.svg',
     tag: data.tag || 'loutfi-notification',
     renotify: false,
     data: { url: data.url || '/notifications' },

@@ -78,8 +78,8 @@ export function PwaPushManager() {
               if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
                 await registration.showNotification(item.title, {
                   body: item.body || 'لديك تذكير جديد من مكتب لوتفي.',
-                  icon: '/logo.png',
-                  badge: '/logo.png',
+                  icon: '/loutfi-icon.svg',
+                  badge: '/loutfi-icon.svg',
                   tag: item.id,
                   dir: 'rtl',
                   lang: 'ar',
